@@ -1,0 +1,8 @@
+groq
+python-dotenv
+sentence-transformers
+faiss-cpu
+numpy
+requests
+beautifulsoup4
+rank-bm25

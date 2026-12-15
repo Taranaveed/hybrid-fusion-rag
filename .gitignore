@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/raw/
+*.bin
+*.faiss
+.DS_Store
+.idea/
+.vscode/
