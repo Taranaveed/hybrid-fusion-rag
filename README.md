@@ -36,6 +36,7 @@ Listed in `requirements.txt`
 - requests
 - beautifulsoup4
 - rank-bm25
+- streamlit
 
 ## Setup
 
@@ -59,15 +60,24 @@ python build_index.py
 python query.py
 ```
 
+Dashboard (browser UI):
+
+```
+streamlit run app.py
+```
+
 Example questions:
 - What is BM25?
 - Explain retrieval augmented generation
-- What is semantic search?
+- What is NeRF?
+- What is positional encoding in NeRF?
 
 ## Files
 
-- `download_docs.py` - sample docs from internet
+- `download_docs.py` - sample docs from internet + local documents/
+- `documents/nerf.txt` - custom NeRF document
 - `chunking.py` - split docs into chunks
 - `fusion.py` - RRF score merging
 - `build_index.py` - build bm25 + dense indexes
 - `query.py` - hybrid retrieve + generate
+- `app.py` - streamlit dashboard
