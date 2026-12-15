@@ -27,4 +27,16 @@ for url, filename in pages:
         f.write(text)
     print("wrote", out)
 
+docs_dir = "documents"
+if os.path.isdir(docs_dir):
+    for name in os.listdir(docs_dir):
+        if name.endswith(".txt"):
+            src = os.path.join(docs_dir, name)
+            dst = os.path.join("data", "raw", name)
+            with open(src, "r", encoding="utf-8") as f:
+                text = f.read()
+            with open(dst, "w", encoding="utf-8") as f:
+                f.write(text)
+            print("copied local doc", name)
+
 print("finished downloading")
