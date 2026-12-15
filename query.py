@@ -14,7 +14,7 @@ load_dotenv()
 
 TOP_N = 8
 FINAL_K = 4
-MODEL_NAME = "llama-3.3-70b-versatile"
+MODEL_NAME = "openai/gpt-oss-20b"
 
 
 def tokenize(text):
