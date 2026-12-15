@@ -6,7 +6,7 @@ This one is different from naive RAG because it uses **two retrievers** and merg
 
 ## Approach
 
-1. Download wikipedia pages about IR, BM25, semantic search, RAG etc.
+1. Load the NeRF document from `documents/nerf.txt`
 2. Chunk the text
 3. Build:
    - BM25 lexical index (`rank_bm25`)
@@ -74,8 +74,8 @@ Example questions:
 
 ## Files
 
-- `download_docs.py` - sample docs from internet + local documents/
-- `documents/nerf.txt` - custom NeRF document
+- `download_docs.py` - loads documents/nerf.txt into data/raw/
+- `documents/nerf.txt` - NeRF document used for RAG
 - `chunking.py` - split docs into chunks
 - `fusion.py` - RRF score merging
 - `build_index.py` - build bm25 + dense indexes
