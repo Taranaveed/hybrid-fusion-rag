@@ -1,19 +1,71 @@
 import os
 import pickle
+import re
 
+import torch
 import faiss
+import numpy as np
 import streamlit as st
 from dotenv import load_dotenv
 from groq import Groq
 from sentence_transformers import SentenceTransformer
 
-from query import FINAL_K, MODEL_NAME, hybrid_retrieve, make_prompt
+from fusion import reciprocal_rank_fusion
 
 load_dotenv()
+
+TOP_N = 8
+FINAL_K = 4
+MODEL_NAME = "openai/gpt-oss-20b"
 
 st.set_page_config(page_title="Hybrid Fusion RAG", layout="wide")
 st.title("Hybrid Fusion RAG Dashboard")
 st.caption("BM25 + dense retrieval fused with RRF, answers from Groq")
+
+
+def tokenize(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def bm25_retrieve(question, bm25, n=TOP_N):
+    scores = bm25.get_scores(tokenize(question))
+    idxs = np.argsort(scores)[::-1][:n]
+    return [int(i) for i in idxs if scores[i] > 0]
+
+
+def dense_retrieve(question, model, index, n=TOP_N):
+    q = model.encode([question], convert_to_numpy=True).astype("float32")
+    faiss.normalize_L2(q)
+    scores, idxs = index.search(q, n)
+    out = []
+    for score, i in zip(scores[0], idxs[0]):
+        if i >= 0:
+            out.append(int(i))
+    return out
+
+
+def hybrid_retrieve(question, model, index, bm25, chunks, final_k=FINAL_K):
+    bm25_ids = bm25_retrieve(question, bm25)
+    dense_ids = dense_retrieve(question, model, index)
+    fused = reciprocal_rank_fusion([bm25_ids, dense_ids])
+    results = []
+    for doc_id, score in fused[:final_k]:
+        item = chunks[doc_id].copy()
+        item["rrf_score"] = float(score)
+        item["id"] = doc_id
+        results.append(item)
+    return results, bm25_ids, dense_ids
+
+
+def make_prompt(question, contexts):
+    ctx = "\n\n".join(
+        f"[{i+1}] ({c['source']}) {c['text']}" for i, c in enumerate(contexts)
+    )
+    return (
+        "Answer using the given context only. "
+        "If its not there say you are not sure.\n\n"
+        f"Context:\n{ctx}\n\nQuestion: {question}\nAnswer:"
+    )
 
 
 @st.cache_resource
@@ -39,7 +91,7 @@ with st.sidebar:
 try:
     index, chunks, bm25, embed_model = load_stuff()
     st.sidebar.write("Indexed chunks:", len(chunks))
-except Exception as e:
+except Exception:
     st.error("Index not found. Run download_docs.py then build_index.py first.")
     st.stop()
 
